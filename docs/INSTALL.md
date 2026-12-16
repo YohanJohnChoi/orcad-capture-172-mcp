@@ -47,8 +47,8 @@ The server needs **two folders next to each other**: `eda-mcp-core` (shared code
 ```powershell
 mkdir C:\mcp
 cd C:\mcp
-git clone https://github.com/<OWNER>/eda-mcp-core
-git clone https://github.com/<OWNER>/orcad-capture-172-mcp
+git clone https://github.com/YohanJohnChoi/eda-mcp-core
+git clone https://github.com/YohanJohnChoi/orcad-capture-172-mcp
 ```
 
 **Option B: ZIP download**
@@ -65,7 +65,6 @@ C:\mcp\
 └─ orcad-capture-172-mcp\
 ```
 
-> Replace `<OWNER>` with the GitHub account or organization that publishes these repositories.
 > `C:\mcp` is only an example; any folder works if you use the same path in later steps.
 > Avoid folders that need administrator rights, such as `C:\Program Files`.
 

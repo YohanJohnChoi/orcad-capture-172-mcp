@@ -25,8 +25,8 @@ AI 어시스턴트 ──MCP(stdio)──> orcad-capture-172-mcp ──TCP 127.0
 
 ```powershell
 # 1. 두 레포를 같은 폴더에 나란히 받기
-git clone https://github.com/<OWNER>/eda-mcp-core
-git clone https://github.com/<OWNER>/orcad-capture-172-mcp
+git clone https://github.com/YohanJohnChoi/eda-mcp-core
+git clone https://github.com/YohanJohnChoi/orcad-capture-172-mcp
 cd orcad-capture-172-mcp
 uv sync
 
@@ -62,4 +62,8 @@ claude mcp add orcad-capture-172 -- uv --directory "C:\path\to\orcad-capture-172
 
 ## 관련 레포
 
-`eda-mcp-core`(공통 코드) · `orcad-capture-166-mcp` · `pads-layout-vx-mcp`
+[`eda-mcp-core`](https://github.com/YohanJohnChoi/eda-mcp-core)(공통 코드) · [`orcad-capture-166-mcp`](https://github.com/YohanJohnChoi/orcad-capture-166-mcp) · [`pads-layout-vx-mcp`](https://github.com/YohanJohnChoi/pads-layout-vx-mcp)
+
+## 라이선스
+
+[MIT](LICENSE). OrCAD, Capture, Allegro는 Cadence Design Systems의 상표이고 PADS는 Siemens의 상표입니다. 이 프로젝트는 두 회사와 관련이 없으며 보증을 받지 않았습니다.

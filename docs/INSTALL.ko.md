@@ -47,8 +47,8 @@ uv --version
 ```powershell
 mkdir C:\mcp
 cd C:\mcp
-git clone https://github.com/<OWNER>/eda-mcp-core
-git clone https://github.com/<OWNER>/orcad-capture-172-mcp
+git clone https://github.com/YohanJohnChoi/eda-mcp-core
+git clone https://github.com/YohanJohnChoi/orcad-capture-172-mcp
 ```
 
 **방법 B: ZIP 다운로드**
@@ -65,7 +65,6 @@ C:\mcp\
 └─ orcad-capture-172-mcp\
 ```
 
-> `<OWNER>`는 이 레포를 배포하는 GitHub 계정(또는 조직) 이름으로 바꾸세요.
 > `C:\mcp`는 예시입니다. 다른 폴더를 써도 되지만, 이후 단계에서도 같은 경로를 써야 합니다.
 > `C:\Program Files`처럼 관리자 권한이 필요한 폴더는 피하세요.
 

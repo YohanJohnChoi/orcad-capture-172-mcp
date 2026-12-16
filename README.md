@@ -25,8 +25,8 @@ Full list with parameters and limitations: **[docs/TOOLS.md](docs/TOOLS.md)**
 
 ```powershell
 # 1. get both repositories side by side
-git clone https://github.com/<OWNER>/eda-mcp-core
-git clone https://github.com/<OWNER>/orcad-capture-172-mcp
+git clone https://github.com/YohanJohnChoi/eda-mcp-core
+git clone https://github.com/YohanJohnChoi/orcad-capture-172-mcp
 cd orcad-capture-172-mcp
 uv sync
 
@@ -62,4 +62,8 @@ Please report what works and what does not; see [Limitations](docs/TOOLS.md#limi
 
 ## Related repositories
 
-`eda-mcp-core` (shared code) · `orcad-capture-166-mcp` · `pads-layout-vx-mcp`
+[`eda-mcp-core`](https://github.com/YohanJohnChoi/eda-mcp-core) (shared code) · [`orcad-capture-166-mcp`](https://github.com/YohanJohnChoi/orcad-capture-166-mcp) · [`pads-layout-vx-mcp`](https://github.com/YohanJohnChoi/pads-layout-vx-mcp)
+
+## License
+
+[MIT](LICENSE). OrCAD, Capture and Allegro are trademarks of Cadence Design Systems; PADS is a trademark of Siemens. This project is not affiliated with or endorsed by either company.
