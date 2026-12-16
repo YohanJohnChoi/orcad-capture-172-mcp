@@ -70,12 +70,14 @@ def test_get_part_and_netlist(server):
 def test_write_ops(server):
     r = server.capture_set_part_property("R1", "Value", '4k7 "1%"')
     assert r["value"] == '4k7 "1%"'
-    assert server.capture_save_design() == {"saved": True, "method": "dbo"}
+    saved = server.capture_save_design()
+    assert saved["saved"] is True and saved["method"] == "dbo" and "backup" in saved
     assert server.capture_run_menu("Edit::Select All") == "menu:Edit::Select All"
     assert "U1" in server.capture_find_commands("GetActive*") or server.capture_find_commands("GetActive*") == ["GetActivePMDesign"]
 
 
-def test_describe(server):
+def test_describe(server, monkeypatch):
+    monkeypatch.setenv("EDA_MCP_ALLOW_EXEC", "1")
     d = server.capture_describe_object("GetActivePMDesign")
     assert "NewViewsIter" in d["methods"]
 

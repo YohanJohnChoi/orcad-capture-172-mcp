@@ -65,6 +65,7 @@ C:\mcp\
 └─ orcad-capture-172-mcp\
 ```
 
+> Replace `YohanJohnChoi` with the GitHub account or organization that publishes these repositories.
 > `C:\mcp` is only an example; any folder works if you use the same path in later steps.
 > Avoid folders that need administrator rights, such as `C:\Program Files`.
 
@@ -83,8 +84,11 @@ uv run orcad-capture-172-mcp install-bridge
 ```
 Expected output:
 ```
-installed C:\Cadence\SPB_17.2\tools\capture\tclscripts\capAutoLoad\mcp_bridge_orcad_capture_172.tcl
+installed C:\Cadence\SPB_17.2\tools\capture\tclscripts\capAutoLoad\mcp_bridge_orcad_capture_172.tcl (with a random access token)
 ```
+The installed bridge contains a random **access token**. The MCP server reads the same token from
+`%APPDATA%\eda-mcp\orcad-capture-172\bridge_token.txt`, so other programs on this PC cannot send
+commands to Capture. Running `install-bridge` again keeps the same token.
 
 - *"installation not found"*: Capture is installed somewhere else. Pass the folder that contains `tools\capture`:
   `uv run orcad-capture-172-mcp install-bridge --cdsroot "D:\Cadence\SPB_17.2"`
@@ -159,14 +163,43 @@ With Capture open and a design active, ask your assistant, for example:
 - "Set the value of R12 to 4.7k and save the design." (needs write mode)
 - "Export a PADS netlist to C:\work\board.net and compare it with C:\work\board.asc."
 
+New in 0.2 (drawing and checking; needs write mode):
+
+- "Open SCHEMATIC1/PAGE2, place a voltage_divider template at (600, 300) with TOP=+5V and OUT=ADC_IN, then check the page."
+- "Place a 100n capacitor from DISCRETE.OLB next to U3 and connect pin 1 to +3V3 and pin 2 to GND with net labels."
+- "Show me a preview of PAGE1 and fix every overlap the check reports."
+- "Change the value of every 10k resistor to 4.7k. Show me the dry run first."
+
+## Step 8 (optional): Adjust the settings file
+
+The defaults (grid 10 = 0.1 inch, 100 units per inch, 30-unit label stubs, page zones) suit most designs.
+To change them, create the settings file and edit it in Notepad:
+
+```powershell
+uv run orcad-capture-172-mcp init-settings
+uv run orcad-capture-172-mcp paths        # shows where the file is
+notepad "$env:APPDATA\eda-mcp\orcad-capture-172\settings.json"
+```
+Keys you are most likely to change: `grid`, `library_dirs` (folders searched for `.olb` files),
+`template_dirs` (your company's templates; keep them out of public repositories), `layout.zones`,
+`backup.keep`. All keys are explained in [TOOLS.md](TOOLS.md#settings-file).
+
+## Step 9 (optional): Ghostscript for PDF checks
+
+Not needed for normal use: `capture_render_preview` draws previews without it. Only `capture_export_pdf`
+uses Capture's own PDF export, which needs a PostScript printer driver and
+[Ghostscript](https://ghostscript.com) (AGPL, installed separately; this project never bundles it).
+After installing, ask the assistant to run `capture_pdf_environment` to see what is still missing.
+
 ## Updating
 
 ```powershell
 cd C:\mcp\eda-mcp-core;            git pull
 cd C:\mcp\orcad-capture-172-mcp;  git pull; uv sync
 ```
-Restart your AI app afterwards. You do **not** need to reinstall the bridge unless the release notes say so;
-the Capture helpers are reloaded automatically.
+Restart your AI app afterwards. The Capture helpers are reloaded automatically.
+**Upgrading from 0.1:** run `uv run orcad-capture-172-mcp install-bridge` once more and restart Capture,
+so that the bridge gets its access token.
 
 ## Uninstalling
 
@@ -184,10 +217,14 @@ Then remove the entry from your MCP client configuration and delete the `C:\mcp`
 | Command Window shows *could not start on port 47172* | Another program (or a second Capture window) uses the port. Close the other Capture, or set the environment variable `ORCAD_CAPTURE_BRIDGE_PORT` to another port for **both** Capture and the MCP server. |
 | *No active design* | Open the project and click the `.dsn` file in the Project Manager. |
 | *timed out waiting for the EDA tool* | A dialog box is open in Capture. Close it and retry. Long operations can be given more time with `ORCAD_CAPTURE_TIMEOUT` (seconds). |
+| *Capture is not responding: a modal dialog box is probably open* | Same cause, detected before a change was attempted, so nothing was changed. Close the dialog in Capture. |
+| *could not place '…' from '…'* | The library file was not found or the part name is wrong. Give the full `.olb` path, add its folder to `library_dirs` in the settings file, or check the name in Capture's Place Part dialog. |
+| *several pages exist; pass schematic and page* | Say which page to work on, e.g. "SCHEMATIC1 / PAGE2". |
+| *needs EDA_MCP_ALLOW_EXEC=1* | Raw Tcl execution is off by default for safety. See [TOOLS.md](TOOLS.md#security). |
 | *disabled because EDA_MCP_MODE=read* | You are in read-only mode on purpose. Remove the `EDA_MCP_MODE` setting to allow changes. |
 | Claude does not show the tools | Check the JSON syntax (double backslashes, commas), confirm the path, and fully quit and restart Claude Desktop. Logs: `%APPDATA%\Claude\logs\mcp*.log`. |
 | Korean or other non-ASCII text looks broken | Capture may return text in the system code page. Please report it with an example. |
-| *unauthorized: bad bridge token* | `EDA_MCP_BRIDGE_TOKEN` differs between Capture's environment and the MCP server's `env`. Set the same value in both, or in neither. |
+| *unauthorized: bad bridge token* | The token in the bridge file differs from the server's. Run `install-bridge` again and restart Capture. If you set `EDA_MCP_BRIDGE_TOKEN`, set the same value for Capture and the server. |
 
 ## Advanced settings
 
@@ -196,7 +233,9 @@ Then remove the entry from your MCP client configuration and delete the `C:\mcp`
 | `ORCAD_CAPTURE_BRIDGE_PORT` | `47172` | TCP port of the bridge (set the same value for Capture and the server) |
 | `ORCAD_CAPTURE_TIMEOUT` | `120` | seconds to wait for one request |
 | `EDA_MCP_MODE` | `write` | `read` blocks tools that change the design or run code |
-| `EDA_MCP_BRIDGE_TOKEN` | (empty) | optional shared secret between Capture and the server |
+| `EDA_MCP_BRIDGE_TOKEN` | (token file) | overrides the token from `bridge_token.txt` (set it for Capture and the server) |
+| `EDA_MCP_ALLOW_EXEC` | (off) | `1` enables `capture_exec_tcl` and `capture_describe_object` (raw Tcl) |
+| `ORCAD_CAPTURE_CONFIG` | (APPDATA path) | use another settings file |
 | `EDA_MCP_LOG_LEVEL` | `INFO` | server log level (logs go to stderr / the client's MCP log) |
 
 **Manual bridge start** (no files copied into the Cadence folder):

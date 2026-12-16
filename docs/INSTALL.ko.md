@@ -65,6 +65,7 @@ C:\mcp\
 └─ orcad-capture-172-mcp\
 ```
 
+> `YohanJohnChoi`는 이 레포를 배포하는 GitHub 계정(또는 조직) 이름으로 바꾸세요.
 > `C:\mcp`는 예시입니다. 다른 폴더를 써도 되지만, 이후 단계에서도 같은 경로를 써야 합니다.
 > `C:\Program Files`처럼 관리자 권한이 필요한 폴더는 피하세요.
 
@@ -83,8 +84,11 @@ uv run orcad-capture-172-mcp install-bridge
 ```
 정상이면 다음과 같이 나옵니다.
 ```
-installed C:\Cadence\SPB_17.2\tools\capture\tclscripts\capAutoLoad\mcp_bridge_orcad_capture_172.tcl
+installed C:\Cadence\SPB_17.2\tools\capture\tclscripts\capAutoLoad\mcp_bridge_orcad_capture_172.tcl (with a random access token)
 ```
+설치된 브리지에는 무작위 **접근 토큰**이 들어 있습니다. MCP 서버는 같은 토큰을
+`%APPDATA%\eda-mcp\orcad-capture-172\bridge_token.txt`에서 읽습니다. 그래서 이 PC의 다른 프로그램은
+Capture에 명령을 보낼 수 없습니다. `install-bridge`를 다시 실행해도 같은 토큰이 유지됩니다.
 
 - *"installation not found"*: Capture가 다른 경로에 설치된 경우입니다. `tools\capture`가 들어 있는 폴더를 지정하세요.
   `uv run orcad-capture-172-mcp install-bridge --cdsroot "D:\Cadence\SPB_17.2"`
@@ -159,14 +163,47 @@ Capture에서 디자인을 활성화한 상태로 이렇게 요청해 보세요.
 - "R12 값을 4.7k로 바꾸고 저장해줘" (쓰기 모드 필요)
 - "C:\work\board.net으로 PADS 넷리스트를 내보내고 C:\work\board.asc와 비교해줘"
 
+0.2에서 추가된 기능입니다. 회로를 그리고 검사하며, 쓰기 모드가 필요합니다.
+
+- "SCHEMATIC1/PAGE2를 열고 (600, 300)에 voltage_divider 템플릿을 TOP=+5V, OUT=ADC_IN으로 배치한 다음 페이지를 검사해줘"
+- "DISCRETE.OLB의 100n 커패시터를 U3 옆에 놓고 1번 핀은 +3V3, 2번 핀은 GND에 넷 라벨로 연결해줘"
+- "PAGE1 미리보기를 보여주고 검사에서 나온 겹침을 모두 고쳐줘"
+- "10k 저항 값을 전부 4.7k로 바꿔줘. 먼저 dry run 결과를 보여줘"
+
+## 8단계 (선택): 설정 파일 조정
+
+기본값(그리드 10 = 0.1인치, 1인치 = 100단위, 라벨 스텁 30단위, 페이지 영역)은 대부분의 도면에 맞습니다.
+바꾸려면 설정 파일을 만든 뒤 메모장으로 편집하세요.
+
+```powershell
+uv run orcad-capture-172-mcp init-settings
+uv run orcad-capture-172-mcp paths        # 파일 위치 확인
+notepad "$env:APPDATA\eda-mcp\orcad-capture-172\settings.json"
+```
+주로 바꾸는 항목은 다음과 같습니다.
+- `grid`
+- `library_dirs`: `.olb`를 찾을 폴더
+- `template_dirs`: 회사 템플릿 폴더. 공개 저장소에는 넣지 마세요.
+- `layout.zones`
+- `backup.keep`
+
+모든 항목의 설명은 [TOOLS.ko.md](TOOLS.ko.md#설정-파일)에 있습니다.
+
+## 9단계 (선택): PDF 검사용 Ghostscript
+
+일반 사용에는 필요 없습니다. `capture_render_preview`는 Ghostscript 없이 미리보기를 그립니다.
+`capture_export_pdf`만 Capture 자체 PDF 내보내기를 쓰며, 여기에는 PostScript 프린터 드라이버와
+[Ghostscript](https://ghostscript.com)가 필요합니다. Ghostscript는 AGPL 라이선스로, 따로 설치해야 하며 이 프로젝트에는 포함되지 않습니다.
+설치한 뒤 AI에게 `capture_pdf_environment`를 실행해 달라고 하면 남은 준비 사항을 알려 줍니다.
+
 ## 업데이트
 
 ```powershell
 cd C:\mcp\eda-mcp-core;            git pull
 cd C:\mcp\orcad-capture-172-mcp;  git pull; uv sync
 ```
-업데이트 후 AI 앱을 재시작하세요. 릴리스 노트에 특별한 안내가 없으면 브리지는 다시 설치하지 않아도 됩니다.
-Capture 헬퍼는 자동으로 다시 로드됩니다.
+업데이트 후 AI 앱을 재시작하세요. Capture 헬퍼는 자동으로 다시 로드됩니다.
+**0.1에서 올리는 경우:** 브리지가 접근 토큰을 갖도록 `uv run orcad-capture-172-mcp install-bridge`를 한 번 더 실행하고 Capture를 재시작하세요.
 
 ## 제거
 
@@ -184,10 +221,14 @@ uv run orcad-capture-172-mcp uninstall-bridge
 | Command Window에 *could not start on port 47172* | 다른 프로그램이나 두 번째 Capture 창이 포트를 쓰고 있습니다. 다른 Capture를 닫거나, Capture와 MCP 서버 **양쪽에** 같은 `ORCAD_CAPTURE_BRIDGE_PORT` 값을 설정하세요. |
 | *No active design* | 프로젝트를 열고 Project Manager에서 `.dsn`을 클릭하세요. |
 | *timed out waiting for the EDA tool* | Capture에 대화상자가 열려 있습니다. 닫고 다시 시도하세요. 오래 걸리는 작업은 `ORCAD_CAPTURE_TIMEOUT`(초)으로 대기 시간을 늘릴 수 있습니다. |
+| *Capture is not responding: a modal dialog box is probably open* | 원인은 위와 같습니다. 변경을 시도하기 전에 감지했으므로 아무것도 바뀌지 않았습니다. Capture의 대화상자를 닫으세요. |
+| *could not place '…' from '…'* | 라이브러리 파일을 못 찾았거나 부품 이름이 틀렸습니다. `.olb` 전체 경로를 주거나, 설정 파일의 `library_dirs`에 폴더를 추가하거나, Capture의 Place Part 창에서 이름을 확인하세요. |
+| *several pages exist; pass schematic and page* | 작업할 페이지를 알려 주세요. 예: "SCHEMATIC1 / PAGE2" |
+| *needs EDA_MCP_ALLOW_EXEC=1* | 안전을 위해 임의 Tcl 실행은 기본적으로 꺼져 있습니다. [TOOLS.ko.md](TOOLS.ko.md#보안)를 참고하세요. |
 | *disabled because EDA_MCP_MODE=read* | 읽기 전용 모드로 설정되어 있습니다. 변경이 필요하면 `EDA_MCP_MODE` 설정을 지우세요. |
 | Claude에 툴이 안 보임 | JSON 문법(역슬래시 두 번, 쉼표)과 경로를 확인하고 Claude Desktop을 완전히 종료 후 재실행하세요. 로그: `%APPDATA%\Claude\logs\mcp*.log` |
 | 한글이 깨짐 | Capture가 시스템 코드페이지(CP949)로 문자열을 넘기는 경우입니다. 예시와 함께 알려 주세요. |
-| *unauthorized: bad bridge token* | Capture 쪽과 MCP 서버 `env`의 `EDA_MCP_BRIDGE_TOKEN` 값이 다릅니다. 양쪽에 같은 값을 넣거나 양쪽 모두 지우세요. |
+| *unauthorized: bad bridge token* | 브리지 파일의 토큰이 서버의 토큰과 다릅니다. `install-bridge`를 다시 실행하고 Capture를 재시작하세요. `EDA_MCP_BRIDGE_TOKEN`을 썼다면 Capture와 서버에 같은 값을 넣으세요. |
 
 ## 고급 설정
 
@@ -196,7 +237,9 @@ uv run orcad-capture-172-mcp uninstall-bridge
 | `ORCAD_CAPTURE_BRIDGE_PORT` | `47172` | 브리지 TCP 포트 (Capture와 서버에 같은 값) |
 | `ORCAD_CAPTURE_TIMEOUT` | `120` | 요청 하나를 기다리는 시간(초) |
 | `EDA_MCP_MODE` | `write` | `read`이면 설계 변경·코드 실행 툴 차단 |
-| `EDA_MCP_BRIDGE_TOKEN` | (없음) | Capture와 서버 간 공유 비밀(선택) |
+| `EDA_MCP_BRIDGE_TOKEN` | (토큰 파일) | `bridge_token.txt`의 토큰 대신 사용 (Capture와 서버에 같은 값) |
+| `EDA_MCP_ALLOW_EXEC` | (꺼짐) | `1`이면 `capture_exec_tcl`, `capture_describe_object`(임의 Tcl) 사용 가능 |
+| `ORCAD_CAPTURE_CONFIG` | (APPDATA 경로) | 다른 설정 파일 사용 |
 | `EDA_MCP_LOG_LEVEL` | `INFO` | 서버 로그 레벨 (로그는 stderr, 즉 클라이언트의 MCP 로그로 출력) |
 
 **브리지 수동 실행** (Cadence 폴더에 파일을 복사하지 않는 방법):
