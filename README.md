@@ -36,6 +36,8 @@ AI assistant ──MCP (stdio)──> orcad-capture-172-mcp ──TCP 127.0.0.1:
 
 41 tools in total. Full list with parameters, status and limitations: **[docs/TOOLS.md](docs/TOOLS.md)**
 
+**What it cannot do** (wire routing, power symbols, ERC, working without Capture running, ...): **[docs/LIMITATIONS.md](docs/LIMITATIONS.md)**. Please read it before you start.
+
 ## Quick start
 
 > New to this? Follow the step-by-step **[installation guide](docs/INSTALL.md)**.

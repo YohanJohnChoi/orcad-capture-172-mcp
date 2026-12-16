@@ -4,6 +4,7 @@
 
 Your AI assistant chooses and calls these tools for you; you just ask in plain language.
 This page lists what is possible, so you know what to ask for and what to expect.
+Things users often expect but that are **not** possible are listed in **[LIMITATIONS.md](LIMITATIONS.md)**.
 
 - **Mode**
   - `R` works in read-only mode (`EDA_MCP_MODE=read`).

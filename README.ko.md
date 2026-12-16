@@ -36,6 +36,8 @@ AI 어시스턴트 ──MCP (stdio)──> orcad-capture-172-mcp ──TCP 127.
 
 툴은 모두 41개입니다. 파라미터, 상태, 제한사항을 포함한 전체 목록은 **[docs/TOOLS.ko.md](docs/TOOLS.ko.md)**에 있습니다.
 
+**할 수 없는 것**(와이어 라우팅, 전원 심볼, ERC, Capture 없이 작업 등)은 **[docs/LIMITATIONS.ko.md](docs/LIMITATIONS.ko.md)**에 정리했습니다. 사용 전에 꼭 읽어 보세요.
+
 ## 빠른 시작
 
 > 처음이라면 단계별 **[설치 가이드](docs/INSTALL.ko.md)**를 따라 하세요.

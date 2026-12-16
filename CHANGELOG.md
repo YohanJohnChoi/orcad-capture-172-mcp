@@ -33,7 +33,7 @@ Drawing, checking and safety features, implemented for OrCAD Capture 17.2.
 ### Other
 - Settings file (`init-settings`, `paths`), with configurable UI command syntax for different Capture builds.
 - `delete_parts`.
-- Docs: manual test checklist, updated tool reference, security notes.
+- Docs: manual test checklist, updated tool reference, security notes, and a list of what the server cannot do (`docs/LIMITATIONS.md`).
 
 **Upgrade note:** run `install-bridge` again and restart Capture, so that the bridge gets its access token.
 
